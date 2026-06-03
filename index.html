@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DooTriaa<> - Elegant HD Upscaler</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+            },
+            colors: {
+              gold: {
+                400: '#fbbf24',
+                500: '#f59e0b',
+                600: '#d97706',
+              }
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+              'slide-up': 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+              'scale-glow': 'scaleGlow 0.4s ease-out',
+              'shimmer': 'shimmer 2s infinite',
+              'float': 'float 6s ease-in-out infinite',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideUp: {
+                '0%': { opacity: '0', transform: 'translateY(30px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              scaleGlow: {
+                '0%': { transform: 'scale(0.95)', opacity: '0' },
+                '100%': { transform: 'scale(1)', opacity: '1' },
+              },
+              shimmer: {
+                '0%': { backgroundPosition: '200% 0' },
+                '100%': { backgroundPosition: '-200% 0' },
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0px)' },
+                '50%': { transform: 'translateY(-10px)' },
+              },
+            },
+          }
+        }
+      }
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      /* BACKGROUND FIXED - GA BISA DIUBAH */
+      body {
+        background: url('https://files.catbox.moe/2a852m.jpg') no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        position: relative;
+      }
+      
+      /* Overlay biar teks keliatan jelas */
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 0;
+      }
+
+      /* Animated gradient orbs (opsional, tetep ada biar aesthetic) */
+      .orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: 0;
+        animation: float 8s ease-in-out infinite;
+      }
+
+      .orb-1 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(139, 92, 246, 0.6), rgba(59, 130, 246, 0.2));
+        top: -150px;
+        left: -150px;
+        animation-delay: 0s;
+      }
+
+      .orb-2 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.4), rgba(236, 72, 153, 0.2));
+        bottom: -200px;
+        right: -200px;
+        animation-delay: 3s;
+      }
+
+      .orb-3 {
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(circle, rgba(6, 182, 212, 0.5), rgba(59, 130, 246, 0.15));
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation-delay: 1.5s;
+        opacity: 0.2;
+      }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #f59e0b, #8b5cf6);
+        border-radius: 10px;
+      }
+
+      /* Glass morphism cards */
+      .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .glass-card:hover {
+        border-color: rgba(245, 158, 11, 0.4);
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-2px);
+      }
+
+      /* Upload zone */
+      .upload-zone-elegant {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1.5px dashed rgba(255, 255, 255, 0.2);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+      }
+
+      .upload-zone-elegant:hover {
+        border-color: rgba(245, 158, 11, 0.6);
+        background: rgba(255, 255, 255, 0.06);
+        transform: scale(1.01);
+      }
+
+      /* Radio buttons */
+      .radio-elegant {
+        position: relative;
+        cursor: pointer;
+      }
+
+      .radio-elegant input {
+        display: none;
+      }
+
+      .radio-elegant .radio-custom {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 14px;
+        padding: 10px 20px;
+        text-align: center;
+        font-weight: 500;
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.7);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(4px);
+      }
+
+      .radio-elegant input:checked + .radio-custom {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(139, 92, 246, 0.25));
+        border-color: #f59e0b;
+        color: white;
+        box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+      }
+
+      /* Toggle */
+      .toggle-elegant {
+        position: relative;
+        width: 52px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .toggle-elegant.active {
+        background: linear-gradient(135deg, #f59e0b, #8b5cf6);
+      }
+
+      .toggle-elegant .toggle-knob {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        background: white;
+        border-radius: 50%;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .toggle-elegant.active .toggle-knob {
+        transform: translateX(24px);
+      }
+
+      /* Button */
+      .btn-gold {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .btn-gold::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+      }
+
+      .btn-gold:hover::before {
+        left: 100%;
+      }
+
+      .btn-gold:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+      }
+
+      /* Progress bar */
+      .progress-elegant {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50px;
+        overflow: hidden;
+      }
+
+      .progress-elegant .progress-fill {
+        background: linear-gradient(90deg, #f59e0b, #8b5cf6, #f59e0b);
+        background-size: 200% 100%;
+        height: 100%;
+        border-radius: 50px;
+        transition: width 0.3s ease;
+        animation: shimmer 1.5s infinite;
+      }
+
+      @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+
+      /* Social buttons */
+      .social-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        transition: all 0.3s ease;
+      }
+
+      .social-btn:hover {
+        background: rgba(245, 158, 11, 0.2);
+        border-color: #f59e0b;
+        transform: translateY(-3px);
+      }
+
+      /* Ticker */
+      .ticker-item {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .ticker-item:hover {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: #f59e0b;
+        transform: scale(1.05);
+      }
+
+      /* Result tabs */
+      .result-tab {
+        transition: all 0.3s ease;
+      }
+
+      .result-tab.active {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+        border-color: #f59e0b;
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased relative overflow-x-hidden">
+    <!-- Animated Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <main class="relative z-10 container mx-auto max-w-4xl px-5 py-12">
+      <!-- Header Section -->
+      <header class="text-center mb-12 animate-fade-in">
+        <div class="inline-flex items-center justify-center gap-2 glass-card rounded-full px-5 py-2 mb-8 mx-auto w-fit">
+          <i class="fas fa-gem text-gold-400 text-xs"></i>
+          <span class="text-[11px] font-semibold tracking-wider text-white/80 uppercase">Premium AI Image Enhancer</span>
+        </div>
+        
+        <h1 class="text-5xl md:text-7xl font-bold mb-5 tracking-tight">
+          <span class="text-white">Doo</span>
+          <span class="bg-gradient-to-r from-gold-400 to-gold-600 bg-clip-text text-transparent">Triaa</span>
+        </h1>
+        
+        <p class="text-white/70 text-sm md:text-base max-w-md mx-auto leading-relaxed font-medium mb-8">
+          Transform your images with cinematic quality — powered by advanced neural networks
+        </p>
+
+        <!-- Elegant Ticker -->
+        <div class="overflow-hidden w-full py-3">
+          <div class="flex gap-3 animate-[ticker_25s_linear_infinite] w-max hover:[animation-play-state:paused]">
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-crown text-gold-400 text-[10px]"></i>
+              <span>100% Free</span>
+            </div>
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-bolt text-cyan-400 text-[10px]"></i>
+              <span>Lightning Fast</span>
+            </div>
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-shield-alt text-emerald-400 text-[10px]"></i>
+              <span>Secure & Private</span>
+            </div>
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-gem text-purple-400 text-[10px]"></i>
+              <span>No Watermark</span>
+            </div>
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-infinity text-pink-400 text-[10px]"></i>
+              <span>Unlimited</span>
+            </div>
+            <!-- Duplicate -->
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-crown text-gold-400 text-[10px]"></i>
+              <span>100% Free</span>
+            </div>
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-bolt text-cyan-400 text-[10px]"></i>
+              <span>Lightning Fast</span>
+            </div>
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-shield-alt text-emerald-400 text-[10px]"></i>
+              <span>Secure & Private</span>
+            </div>
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-gem text-purple-400 text-[10px]"></i>
+              <span>No Watermark</span>
+            </div>
+            <div class="ticker-item inline-flex items-center gap-2 px-4 py-2 rounded-full text-white/80 text-xs font-semibold whitespace-nowrap">
+              <i class="fas fa-infinity text-pink-400 text-[10px]"></i>
+              <span>Unlimited</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Card -->
+      <section class="glass-card rounded-3xl p-6 md:p-8 mb-8 animate-slide-up">
+        <form id="upscaleForm" class="space-y-7">
+          <label for="imageInput" class="upload-zone-elegant relative flex flex-col items-center justify-center p-12 rounded-2xl transition-all cursor-pointer">
+            <input id="imageInput" name="image" type="file" accept="image/*" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gold-500/20 to-purple-600/20 flex items-center justify-center mb-5 transition-all group-hover:scale-110">
+              <i class="fas fa-cloud-upload-alt text-4xl text-gold-400"></i>
+            </div>
+            <span id="fileLabel" class="text-white/90 font-semibold text-center mb-2">Choose an image</span>
+            <p class="text-white/50 text-xs font-medium">JPG, PNG, WEBP • Max 10MB</p>
+          </label>
+
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="text-white/80 text-sm font-semibold">Output Resolution</span>
+              <span class="text-gold-400 text-xs font-mono" id="qualityHint">Crisp & Clear</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <label class="radio-elegant">
+                <input type="radio" name="quality" value="4K" checked />
+                <div class="radio-custom">4K UHD</div>
+              </label>
+              <label class="radio-elegant">
+                <input type="radio" name="quality" value="6K" />
+                <div class="radio-custom">6K</div>
+              </label>
+              <label class="radio-elegant">
+                <input type="radio" name="quality" value="8K" />
+                <div class="radio-custom">8K</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-xl p-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500/20 to-purple-600/20 flex items-center justify-center">
+                  <i class="fas fa-face-smile text-gold-400"></i>
+                </div>
+                <div>
+                  <h4 class="text-white/90 text-sm font-semibold">Face Enhance</h4>
+                  <p class="text-white/50 text-xs mt-0.5">AI-powered facial detail restoration</p>
+                </div>
+              </div>
+              <div id="faceToggle" class="toggle-elegant">
+                <div class="toggle-knob"></div>
+              </div>
+              <input type="checkbox" name="faceEnhance" id="faceEnhanceInput" class="hidden" />
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-gold w-full py-4 rounded-xl text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2 group">
+            <i class="fas fa-magic text-white/80 group-hover:rotate-12 transition-transform"></i>
+            <span>Enhance with DooTriaa AI</span>
+            <i class="fas fa-arrow-right text-white/80 group-hover:translate-x-1 transition-transform"></i>
+          </button>
+
+          <div class="space-y-2 hidden" id="progressWrap">
+            <div class="progress-elegant h-2">
+              <div class="progress-fill w-0" id="progressBar"></div>
+            </div>
+            <p class="text-center text-xs text-white/50 font-medium" id="statusText"></p>
+          </div>
+        </form>
+      </section>
+
+      <!-- Info Widgets -->
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div class="glass-card rounded-xl p-4 text-center group hover:border-gold-500/30 transition-all">
+          <i class="fas fa-file-image text-gold-400 text-xl mb-2 group-hover:scale-110 transition-transform"></i>
+          <p class="text-white/60 text-[10px] font-semibold uppercase tracking-wider mb-1">Format</p>
+          <p class="text-white/90 text-sm font-bold">JPG · PNG</p>
+        </div>
+        <div class="glass-card rounded-xl p-4 text-center group hover:border-gold-500/30 transition-all">
+          <i class="fas fa-weight-hanging text-gold-400 text-xl mb-2 group-hover:scale-110 transition-transform"></i>
+          <p class="text-white/60 text-[10px] font-semibold uppercase tracking-wider mb-1">Max Size</p>
+          <p class="text-white/90 text-sm font-bold">10 MB</p>
+        </div>
+        <div class="glass-card rounded-xl p-4 text-center group hover:border-gold-500/30 transition-all">
+          <i class="fas fa-tachometer-alt text-gold-400 text-xl mb-2 group-hover:scale-110 transition-transform"></i>
+          <p class="text-white/60 text-[10px] font-semibold uppercase tracking-wider mb-1">Speed</p>
+          <p class="text-white/90 text-sm font-bold">5-20 Detik</p>
+        </div>
+        <div class="glass-card rounded-xl p-4 text-center group hover:border-gold-500/30 transition-all">
+          <i class="fas fa-water text-gold-400 text-xl mb-2 group-hover:scale-110 transition-transform"></i>
+          <p class="text-white/60 text-[10px] font-semibold uppercase tracking-wider mb-1">Watermark</p>
+          <p class="text-gold-400 text-sm font-bold">Bebas & Bersih</p>
+        </div>
+      </section>
+
+      <!-- Result Card -->
+      <section class="glass-card rounded-3xl p-6 md:p-8 mb-12 hidden animate-scale-glow" id="resultCard">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-white text-xl font-bold">
+            <i class="fas fa-check-circle text-emerald-400 mr-2"></i>
+            Enhanced Result
+          </h3>
+          <span class="bg-emerald-500/20 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full border border-emerald-500/30">
+            <i class="fas fa-check mr-1"></i> Success
+          </span>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex gap-2 mb-4 border-b border-white/10 pb-2">
+            <button type="button" id="tabOriginal" class="result-tab px-5 py-2 rounded-lg text-xs font-semibold bg-white/5 text-white/70 hover:text-white transition-all">
+              <i class="fas fa-image mr-2"></i>Original
+            </button>
+            <button type="button" id="tabResult" class="result-tab px-5 py-2 rounded-lg text-xs font-semibold text-white/50 hover:text-white transition-all">
+              <i class="fas fa-magic mr-2"></i>Enhanced
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-black/30 p-4 border border-white/10">
+            <div class="flex justify-between items-center mb-3">
+              <h4 id="previewTitle" class="text-white/60 text-xs font-semibold uppercase tracking-wider">Original Preview</h4>
+              <button type="button" id="previewFullBtn" class="text-gold-400 text-xs hover:text-gold-300 transition-colors">
+                <i class="fas fa-expand mr-1"></i> Fullscreen
+              </button>
+            </div>
+            <div class="rounded-xl overflow-hidden bg-black/50 min-h-[250px] flex items-center justify-center">
+              <img id="previewImage" alt="Preview" class="w-full h-auto object-contain max-h-[60vh]" />
+            </div>
+          </div>
+        </div>
+
+        <a id="downloadBtn" download="dooTriaa-enhanced.jpg" class="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition-all hover:scale-[1.02]">
+          <i class="fas fa-download"></i>
+          <span>Download Enhanced Image</span>
+        </a>
+      </section>
+
+      <!-- Profile Card -->
+      <section class="glass-card rounded-2xl p-6 mt-6">
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <div class="relative">
+            <div class="absolute inset-0 rounded-2xl bg-gradient-to-r from-gold-400 to-purple-600 blur-xl opacity-30"></div>
+            <img src="https://files.catbox.moe/7lz5ms.png" alt="DooTriaa" class="relative w-20 h-20 rounded-xl object-cover border-2 border-gold-400/50" />
+          </div>
+          <div class="flex-1 text-center md:text-left">
+            <h4 class="text-white text-lg font-bold">DooTriaa</h4>
+            <p class="text-white/50 text-xs mb-3">Creative Technologist & AI Artist</p>
+            <div class="flex flex-wrap justify-center md:justify-start gap-2">
+              <a href="https://t.me/DooOffc" target="_blank" class="social-btn w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:text-gold-400 transition-all">
+                <i class="fab fa-telegram-plane text-sm"></i>
+              </a>
+              <a href="https://whatsapp.com/channel/0029Vb7HEHAGZNCxcJD4nd46" target="_blank" class="social-btn w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:text-gold-400 transition-all">
+                <i class="fab fa-whatsapp text-sm"></i>
+              </a>
+              <a href="https://www.tiktok.com/@itsdoo172" target="_blank" class="social-btn w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:text-gold-400 transition-all">
+                <i class="fab fa-tiktok text-sm"></i>
+              </a>
+              <a href="https://www.instagram.com/17doo_yea" target="_blank" class="social-btn w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:text-gold-400 transition-all">
+                <i class="fab fa-instagram text-sm"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="relative z-10 text-center pb-10">
+      <p class="text-white/40 text-xs font-medium">
+        <i class="far fa-copyright mr-1"></i> Powered by © DooTriaa 2026 — Elegant AI Enhancement
+      </p>
+    </footer>
+
+    <style>
+      @keyframes ticker {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+    </style>
+
+    <script>
+      // ========== MAIN SCRIPT ==========
+      const form = document.getElementById('upscaleForm');
+      const imageInput = document.getElementById('imageInput');
+      const fileLabel = document.getElementById('fileLabel');
+      const progressWrap = document.getElementById('progressWrap');
+      const progressBar = document.getElementById('progressBar');
+      const statusText = document.getElementById('statusText');
+      const resultCard = document.getElementById('resultCard');
+      const previewImage = document.getElementById('previewImage');
+      const tabOriginal = document.getElementById('tabOriginal');
+      const tabResult = document.getElementById('tabResult');
+      const previewTitle = document.getElementById('previewTitle');
+      const previewFullBtn = document.getElementById('previewFullBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const faceToggle = document.getElementById('faceToggle');
+      const faceEnhanceInput = document.getElementById('faceEnhanceInput');
+
+      let currentResultUrl = '';
+      let currentOriginalUrl = '';
+      let activePreview = 'original';
+
+      faceToggle.addEventListener('click', () => {
+        faceToggle.classList.toggle('active');
+        faceEnhanceInput.checked = faceToggle.classList.contains('active');
+      });
+
+      const updatePreview = () => {
+        const isResult = activePreview === 'result';
+        const canShowResult = !!currentResultUrl;
+        const showResult = isResult && canShowResult;
+        const src = showResult ? currentResultUrl : currentOriginalUrl;
+
+        previewImage.src = src || '';
+        previewTitle.textContent = showResult ? 'Enhanced Preview' : 'Original Preview';
+
+        if (showResult) {
+          tabResult.classList.add('active');
+          tabOriginal.classList.remove('active');
+        } else {
+          tabOriginal.classList.add('active');
+          tabResult.classList.remove('active');
+        }
+      };
+
+      imageInput.addEventListener('change', () => {
+        const file = imageInput.files?.[0];
+        fileLabel.textContent = file ? `${file.name} (${Math.round(file.size / 1024)} KB)` : 'Choose an image';
+        
+        if (file) {
+          currentResultUrl = '';
+          if (currentOriginalUrl) URL.revokeObjectURL(currentOriginalUrl);
+          currentOriginalUrl = URL.createObjectURL(file);
+          activePreview = 'original';
+          updatePreview();
+        }
+      });
+
+      tabOriginal.addEventListener('click', () => {
+        activePreview = 'original';
+        updatePreview();
+      });
+
+      tabResult.addEventListener('click', () => {
+        if (!currentResultUrl) return;
+        activePreview = 'result';
+        updatePreview();
+      });
+
+      previewFullBtn.addEventListener('click', () => {
+        const previewSrc = previewImage.src;
+        if (previewSrc) window.open(previewSrc, '_blank');
+      });
+
+      const setLoading = (loading) => {
+        progressWrap.classList.toggle('hidden', !loading);
+        if (!loading) progressBar.style.width = '0%';
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = imageInput.files?.[0];
+        if (!file) return;
+
+        statusText.textContent = 'Processing with AI...';
+        setLoading(true);
+
+        let progress = 0;
+        const timer = setInterval(() => {
+          progress = Math.min(progress + 10, 90);
+          progressBar.style.width = `${progress}%`;
+        }, 250);
+
+        const formData = new FormData(form);
+        try {
+          const res = await fetch('/api/upscale', {
+            method: 'POST',
+            body: formData
+          });
+          const data = await res.json();
+
+          if (!res.ok) throw new Error(data.error || 'Upscale failed');
+
+          progressBar.style.width = '100%';
+          currentResultUrl = data.dataUrl || data.resultUrl;
+          activePreview = 'original';
+          updatePreview();
+          downloadBtn.href = currentResultUrl;
+          downloadBtn.download = data.fileName || 'dooTriaa-enhanced.jpg';
+          resultCard.classList.remove('hidden');
+          statusText.textContent = '🟢 Enhancement complete! Ready to download.';
+        } catch (err) {
+          statusText.textContent = `Error: ${err.message}`;
+        } finally {
+          clearInterval(timer);
+          setTimeout(() => setLoading(false), 450);
+        }
+      });
+    </script>
+  </body>
+</html>
